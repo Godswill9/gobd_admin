@@ -37,8 +37,8 @@ const Dashboard = () => {
       setData({ users: usersData, payments: paymentsData, adminData:adminData });
       // setLoginStatus(true);
       setPayments(getPaymentChunk(usersData, paymentsData))
-      setSiteUSers(siteUsersData)
-
+     const sortedUsers = siteUsersData.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+setSiteUSers(sortedUsers);
       }
     } catch (error) {
       console.error('Error fetching data:', error);
@@ -90,34 +90,49 @@ const Dashboard = () => {
             <Chart />
             {/* Assuming Chart component is already defined */}
           </div>
-          <div className="individualsCont">
-            <table>
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Phone</th>
-                </tr>
-              </thead>
-              <tbody>
-              {siteUsers && siteUsers.length > 0 ? (
-  siteUsers.map((item, i) => (
-    <tr key={i}>
-      <td>{item.username}</td>
-      <td>{item.email}</td>
-      <td>{item.phone}</td>
-    </tr>
-  ))
-) : (
-  <tr>
-    <td colSpan={3} style={{ textAlign: 'center' }}>
-      No users available
-    </td>
-  </tr>
-)}
-              </tbody>
-            </table>
-          </div>
+     <div style={{
+  width: "100%",
+  overflowX: "auto",
+  marginTop: "30px",
+  padding: "10px",
+  boxSizing: "border-box"
+}}>
+  <table style={{
+    width: "100%",
+    borderCollapse: "collapse",
+    minWidth: "600px"
+  }}>
+    <thead>
+      <tr style={{ backgroundColor: "#1e3a8a", color: "white" }}>
+        <th style={{ padding: "12px 15px", border: "1px solid #ddd", textAlign: "left" }}>Name</th>
+        <th style={{ padding: "12px 15px", border: "1px solid #ddd", textAlign: "left" }}>Email</th>
+        <th style={{ padding: "12px 15px", border: "1px solid #ddd", textAlign: "left" }}>Phone</th>
+      </tr>
+    </thead>
+    <tbody>
+      {siteUsers && siteUsers.length > 0 ? (
+        siteUsers.map((item, i) => (
+          <tr key={i} style={{ backgroundColor: i % 2 === 0 ? "#f9f9f9" : "white" }}>
+            <td style={{ padding: "12px 15px", border: "1px solid #ddd" }}>{item.username}</td>
+            <td style={{ padding: "12px 15px", border: "1px solid #ddd" }}>{item.email}</td>
+            <td style={{ padding: "12px 15px", border: "1px solid #ddd" }}>{item.phone}</td>
+          </tr>
+        ))
+      ) : (
+        <tr>
+          <td colSpan={3} style={{
+            textAlign: "center",
+            padding: "12px 15px",
+            border: "1px solid #ddd"
+          }}>
+            No users available
+          </td>
+        </tr>
+      )}
+    </tbody>
+  </table>
+</div>
+
         </div>
         <div className="section3">
           <h2>Payments</h2>

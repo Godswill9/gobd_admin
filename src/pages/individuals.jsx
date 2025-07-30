@@ -10,6 +10,12 @@ const Individuals = () => {
   const [ users, setUsers ] = useState();
   const [loading, setLoading] = useState(true);
 
+  const tdStyle = {
+  padding: "10px",
+  borderBottom: "1px solid #eee",
+  color: "#333"
+};
+
   // const response2 =  await fetch(`${import.meta.env.VITE_API_URL_2}/messageSeenAdmin`, {
   //   method:"PUT",
   //   headers: { 'Content-Type': 'application/json' },
@@ -53,9 +59,6 @@ const Individuals = () => {
             const data2 = await response2.json();
           
       })
-
-      // console.log(usersData)
-        // setData({ users: usersData, payments: paymentsData, adminData: adminData });
       }
     } catch (error) {
       console.error('Error fetching data:', error);
@@ -63,6 +66,62 @@ const Individuals = () => {
       setLoading(false);
     }
   };
+
+  const handleSubscription = async (userId) => {
+  // const newStatus = currentStatus === "active" ? "inactive" : "active";
+  setLoading(true);
+  try {
+     const response = await fetch(`${import.meta.env.VITE_API_URL}/editUserSub`, {
+        method: "PUT",
+        credentials: "include",
+        body: JSON.stringify({ userId: userId }),
+        headers: { 'Content-Type': 'application/json' }
+      });
+
+      const res = await response.json();
+    setLoading(false);
+   if (res.message === "Subscription status activated") {
+  window.location.reload();
+} else {
+  alert(res.message);
+}
+  } catch (error) {
+    setLoading(false);
+    console.error("Failed to update subscription:", error);
+  }
+};
+
+  const handleUnsubscription = async (userId) => {
+    setLoading(true)
+  // const newStatus = currentStatus === "active" ? "inactive" : "active";
+  try {
+     const response = await fetch(`${import.meta.env.VITE_API_URL}/editUserUnsub`, {
+        method: "PUT",
+        credentials: "include",
+        body: JSON.stringify({ userId: userId }),
+        headers: { 'Content-Type': 'application/json' }
+      });
+   const res = await response.json();
+      setLoading(false)
+   if (res.message === "Subscription status deactivated") {
+  window.location.reload();
+} else {
+  alert(res.message);
+}
+
+    // console.log(res.data);
+    // fetchUsers(); // or update the state manually
+  } catch (error) {
+    setLoading(false)
+    console.error("Failed to update subscription:", error);
+  }
+};
+
+const formatDate = (dateStr) => {
+  const date = new Date(dateStr);
+  return date.toLocaleDateString();
+};
+
 
   useEffect(() => {
     fetchData();
@@ -84,60 +143,88 @@ const Individuals = () => {
               {/* Add any additional content you want to show when data is loaded */}
             </div>
           )}
-        <div className="containerIndividuals">
-          <div className="section1">
-            <div className="head">
-              <h2>Key metrics</h2>
-            </div>
-            <div className="metrics">
-              {/* Add metrics here if needed */}
-            </div>
-          </div>
-          <div className="tableSection">
-            <table>
-              <thead>
-                <tr>
-                  <th>Request ID</th>
-                  <th>Individual Name</th>
-                  <th>Car Make</th>
-                  <th>Car Year</th>
-                  <th>Car Brand</th>
-                  <th>Car Engine type</th>
-                  <th>Phone</th>
-                  <th>Subscription Status</th>
-                  <th>Date registered</th>
-                  {/* <th>Completed Requests</th>
-                  <th>Actions</th> */}
-                </tr>
-              </thead>
-              <tbody>
-              {users && users.length > 0 ? (
-  users
-  .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-  .map((item) => (
-    <tr key={item.id} style={{ cursor: 'pointer' }}>
-      <td>{item.id}</td>
-      <td>{item.username}</td>
-      <td>{item.car_make}</td>
-      <td>{item.car_year}</td>
-      <td>{item.car_model}</td>
-      <td>{item.engine_type}</td>
-      <td>{item.phone}</td>
-      <td>{item.subscription_status}</td>
-      <td>{formatDate(item.created_at)}</td>
+       <div className="containerIndividuals">
+  <div className="section1 mb-6">
+    <div className="head">
+      <h2 className="text-2xl font-semibold">Key Metrics</h2>
+    </div>
+    <div className="metrics">
+      {/* Optional metrics summary here */}
+    </div>
+  </div>
+
+  <div className="tableSection overflow-x-auto">
+   <table style={{ width: "100%", borderCollapse: "collapse", marginTop: "20px", fontFamily: "Arial, sans-serif", fontSize: "14px" }}>
+  <thead style={{ backgroundColor: "#f5f5f5", textAlign: "left" }}>
+    <tr>
+      {["Request ID", "Individual Name", "Car Make", "Car Year", "Car Brand", "Car Engine", "Phone", "Status", "Date Registered", "Action"].map((head, i) => (
+        <th key={i} style={{ padding: "12px", borderBottom: "1px solid #ddd", color: "#333" }}>{head}</th>
+      ))}
     </tr>
-  ))
-) : (
-  <tr>
-    <td colSpan={8} style={{ textAlign: 'center' }}>
-      No users in database
-    </td>
-  </tr>
-)}
-              </tbody>
-            </table>
-          </div>
-        </div>
+  </thead>
+  <tbody>
+    {users && users.length > 0 ? (
+      users
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+        .map((user) => (
+          <tr key={user.id} style={{ borderBottom: "1px solid #eee", backgroundColor: "#fff", transition: "background 0.2s", cursor: "pointer" }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#f9f9f9"} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "#fff"}>
+            <td style={tdStyle}>{user.id}</td>
+            <td style={tdStyle}>{user.username}</td>
+            <td style={tdStyle}>{user.car_make}</td>
+            <td style={tdStyle}>{user.car_year}</td>
+            <td style={tdStyle}>{user.car_model}</td>
+            <td style={tdStyle}>{user.engine_type}</td>
+            <td style={tdStyle}>{user.phone}</td>
+            <td style={tdStyle}>
+              <span style={{
+                padding: "4px 10px",
+                borderRadius: "999px",
+                fontSize: "12px",
+                backgroundColor: user.subscription_status === "active" ? "#d1fae5" : "#fee2e2",
+                color: user.subscription_status === "active" ? "#065f46" : "#991b1b",
+              }}>
+                {user.subscription_status === "active" ? "Active" : "Inactive"}
+              </span>
+            </td>
+            <td style={tdStyle}>{formatDate(user.created_at)}</td>
+            <td style={tdStyle}>
+              <button
+                onClick={() =>
+                  user.subscription_status === "active"
+                    ? handleUnsubscription(user.id)
+                    : handleSubscription(user.id)
+                }
+                style={{
+                  padding: "6px 12px",
+                  fontSize: "13px",
+                  borderRadius: "6px",
+                  border: "none",
+                  cursor: "pointer",
+                  backgroundColor: user.subscription_status === "active" ? "#dc2626" : "#2563eb",
+                  color: "#fff",
+                  transition: "background 0.3s",
+                }}
+                onMouseEnter={(e) => e.target.style.backgroundColor = user.subscription_status === "active" ? "#b91c1c" : "#1e40af"}
+                onMouseLeave={(e) => e.target.style.backgroundColor = user.subscription_status === "active" ? "#dc2626" : "#2563eb"}
+              >
+                {user.subscription_status === "active" ? "Unsubscribe" : "Activate"}
+              </button>
+            </td>
+          </tr>
+        ))
+    ) : (
+      <tr>
+        <td colSpan={10} style={{ textAlign: "center", padding: "30px", color: "#888" }}>
+          No users in the database.
+        </td>
+      </tr>
+    )}
+  </tbody>
+</table>
+
+  </div>
+</div>
+
       </div>
     </div>
   );
